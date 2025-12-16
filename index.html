@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servo Radar System Project</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom scrollbar for aesthetics (Using the light blue accent) */
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+        body::-webkit-scrollbar-thumb {
+            background-color: #89CFF0; /* Light Blue Accent */
+            border-radius: 4px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Deep Navy Background */
+            background-color: #0A192F; 
+            color: #CCD6F6; /* Light Text */
+            min-height: 100vh; /* Use min-height to ensure full coverage and allow mobile scrolling */
+        }
+        /* Custom configuration for Tailwind colors */
+        .panel-bg {
+            background-color: #102A43; /* Slightly Lighter Navy */
+        }
+        .accent-blue {
+            color: #89CFF0; /* Light Blue Accent */
+        }
+        .accent-border {
+            border-color: #89CFF0;
+        }
+        /* Style for the code block: Must be scrollable within its container */
+        .code-block {
+            background-color: #0A192F; /* Deep navy for code background */
+            color: #CCD6F6; /* Light text for code */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            overflow-y: auto; /* Internal vertical scrolling */
+        }
+        .active-tab {
+            border-bottom-width: 2px;
+        }
+        .active-sub-tab {
+            border-bottom-width: 2px;
+        }
+        
+        /* Make the table container scrollable */
+        .table-container {
+            overflow-y: auto;
+        }
+
+        /* Ensure main wrapper uses max height but allows overall page scroll if necessary */
+        .main-wrapper {
+            min-height: 95vh;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Main Container: Now uses min-h-screen and allows browser scroll if needed -->
+    <div class="p-4 lg:p-8 min-h-screen">
+        <div class="flex flex-col lg:flex-row h-full max-w-6xl mx-auto rounded-xl shadow-2xl overflow-hidden panel-bg main-wrapper">
+            
+            <!-- LEFT COLUMN: Media/Visual (Fixed to half the height on mobile, full height on desktop) -->
+            <div class="w-full lg:w-2/5 panel-bg p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#0A192F]/50 lg:h-full h-1/2 lg:h-auto">
+                <!-- Image of your robot model (img1) -->
+                <img 
+                    src="radar.jpeg" 
+                    alt="Image of the Ultrasonic Radar System Setup" 
+                    class="w-full h-auto max-h-full rounded-lg shadow-xl object-contain"
+                    onerror="this.onerror=null;this.src='://placehold.co/600x400/102A43/89CFF0?text=Error:+Image+file+not+found';this.classList.add('p-10')"
+                />
+            </div>
+
+            <!-- RIGHT COLUMN: Text/Data (Uses flex-col and h-full to manage vertical space) -->
+            <div class="w-full lg:w-3/5 panel-bg p-8 lg:p-12 flex flex-col h-full overflow-hidden">
+                
+                <!-- Project Title (Fixed Height) -->
+                <header class="mb-4">
+                    <p class="text-sm font-medium opacity-70 mb-2 tracking-wider">PROJECT OVERVIEW</p>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white uppercase leading-tight">
+                        Arduino Servo-Based Radar System
+                    </h1>
+                </header>
+
+                <!-- Navigation/Links (Fixed Height) -->
+                <nav class="pt-4 border-t border-[#0A192F] mb-6">
+                    <div class="flex space-x-8 text-xl sm:text-2xl font-semibold">
+                        <a href="#" id="tab-components-link" class="tab-link accent-blue transition duration-300 pb-1 border-b-2 accent-border" onclick="showTab('components'); return false;">
+                            components
+                        </a>
+                        <a href="#" id="tab-code-link" class="tab-link hover:accent-blue transition duration-300 pb-1 border-b-2 border-transparent hover:accent-border" onclick="showTab('code'); return false;">
+                            code
+                        </a>
+                    </div>
+                </nav>
+
+                <!-- Content Area: Tabs (Takes up remaining vertical space, enabling internal scroll) -->
+                <div id="content-container" class="flex-grow min-h-0 pb-4">
+
+                    <!-- Components Tab Content -->
+                    <div id="components-content" class="tab-content h-full flex flex-col space-y-4">
+                        <h2 class="text-2xl font-semibold accent-blue">Components Required</h2>
+                        <div class="table-container flex-grow min-h-0 overflow-y-auto pr-2">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <!-- Sticky header for when the list scrolls -->
+                                    <tr class="sticky top-0 bg-[#102A43] border-b border-[#0A192F] text-gray-400 shadow-md">
+                                        <th class="py-2 pr-4">Component</th>
+                                        <th class="py-2 pl-4">Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">Arduino UNO / Arduino Nano</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">Ultrasonic Sensor (HC-SR04)</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">Servo Motor (SG90 / MG90)</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">16×2 I2C LCD Display</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">Buzzer (Active or Passive)</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">Breadboard</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">Jumper Wires (Male-to-Male)</td>
+                                        <td class="py-2 pl-4">Many</td>
+                                    </tr>
+                                    <tr class="border-b border-[#0A192F] hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">USB Cable for Arduino</td>
+                                        <td class="py-2 pl-4">1</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#102A43]/50 transition duration-150">
+                                        <td class="py-2 pr-4 font-medium">5V Power Supply / Power Bank</td>
+                                        <td class="py-2 pl-4">Optional</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Code Tab Content (Internal Scroll) -->
+                    <div id="code-content" class="tab-content hidden h-full flex flex-col space-y-4">
+                        
+                        <!-- Sub-Navigation for Code Types -->
+                        <nav class="mb-4">
+                            <div class="flex space-x-6 text-lg font-medium border-b border-[#0A192F]">
+                                <a href="#" id="sub-tab-arduino-link" class="sub-tab-link pb-1 transition duration-300 border-b-2 accent-border active-sub-tab" onclick="showSubCode('arduino'); return false;">
+                                    Arduino C++ (Microcontroller)
+                                </a>
+                                <a href="#" id="sub-tab-processing-link" class="sub-tab-link pb-1 transition duration-300 border-b-2 border-transparent hover:accent-border" onclick="showSubCode('processing'); return false;">
+                                    Processing (Visualizer)
+                                </a>
+                            </div>
+                        </nav>
+
+                        <!-- Arduino Code Block (Default visible when 'Code' is selected) -->
+                        <div id="arduino-code-block" class="sub-code-content h-full flex flex-col space-y-4">
+                            <p class="text-sm text-gray-400">Controls the servo sweep, measures distance via the ultrasonic sensor, and sends data to the PC via Serial for visualization.</p>
+                            <pre class="code-block flex-grow min-h-0 whitespace-pre-wrap text-sm leading-relaxed mb-6"><code class="language-cpp">#include &lt;Servo.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;LiquidCrystal_I2C.h&gt;
+
+// LCD (16x2, I2C)
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Pins
+const int trigPin = 8;
+const int echoPin = 9;
+const int buzzerPin = 6;
+
+long duration;
+int distance;
+
+Servo myServo;
+
+void setup() {
+    pinMode(trigPin, OUTPUT);
+    pinMode(echoPin, INPUT);
+    pinMode(buzzerPin, OUTPUT);
+
+    Serial.begin(9600);
+    myServo.attach(10);
+
+    // LCD init
+    lcd.init();
+    lcd.backlight();
+    lcd.setCursor(0, 0);
+    lcd.print("Radar System");
+    delay(2000);
+    lcd.clear();
+}
+
+void loop() {
+
+    // Sweep 15° &rarr; 165°
+    for (int i = 15; i &lt;= 165; i++) {
+        myServo.write(i);
+        delay(30);
+
+        distance = calculateDistance();
+        buzzerControl(distance);
+        updateLCD(i, distance);
+
+        Serial.print(i);
+        Serial.print(",");
+        Serial.print(distance);
+        Serial.print("."); // Delimiter for the Processing sketch
+    }
+
+    // Sweep 165° &rarr; 15°
+    for (int i = 165; i &gt; 15; i--) {
+        myServo.write(i);
+        delay(30);
+
+        distance = calculateDistance();
+        buzzerControl(distance);
+        updateLCD(i, distance);
+
+        Serial.print(i);
+        Serial.print(",");
+        Serial.print(distance);
+        Serial.print("."); // Delimiter for the Processing sketch
+    }
+}
+
+// ================= DISTANCE FUNCTION =================
+int calculateDistance() {
+    digitalWrite(trigPin, LOW);
+    delayMicroseconds(2);
+
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigPin, LOW);
+
+    duration = pulseIn(echoPin, HIGH, 30000); // 30ms timeout
+    int dist = duration * 0.034 / 2;
+    return dist;
+}
+
+// ================= BUZZER (&le; 20 cm) =================
+void buzzerControl(int dist) {
+    if (dist &gt; 0 &amp;&amp; dist &lt;= 20) {
+        digitalWrite(buzzerPin, HIGH);
+    } else {
+        digitalWrite(buzzerPin, LOW);
+    }
+}
+
+// ================= LCD UPDATE =================
+void updateLCD(int angle, int dist) {
+    lcd.setCursor(0, 0);
+    lcd.print("Angle: ");
+    lcd.print(angle);
+    lcd.print("    ");
+
+    lcd.setCursor(0, 1);
+    lcd.print("Dist: ");
+    lcd.print(dist);
+    lcd.print(" cm    ");
+}</code></pre>
+                        </div>
+
+                        <!-- Processing Code Block (Initially hidden) -->
+                        <div id="processing-code-block" class="sub-code-content hidden h-full flex flex-col space-y-4">
+                            <p class="text-sm text-gray-400">Receives angle and distance data from the Arduino via the serial port and draws the radar sweep and objects.</p>
+                            <pre class="code-block flex-grow min-h-0 whitespace-pre-wrap text-sm leading-relaxed"><code class="language-processing">import processing.serial.*;
+
+Serial myPort;
+
+// Data variables
+int iAngle = 0;
+int iDistance = 0;
+float pixsDistance;
+
+void setup() {
+    size(1366, 768);
+    smooth();
+
+    // WARNING: COM port must be checked and set correctly!
+    myPort = new Serial(this, "COM13", 9600); 
+    myPort.bufferUntil('.');
+}
+
+void draw() {
+
+    // Background fade (creating the sweeping trail effect)
+    fill(0, 30);
+    noStroke();
+    rect(0, 0, width, height);
+
+    drawRadar();
+    drawLine();
+    drawObject();
+    drawText();
+}
+
+// ================= SERIAL EVENT =================
+void serialEvent(Serial myPort) {
+    String data = myPort.readStringUntil('.');
+
+    if (data != null) {
+        data = trim(data);
+        int comma = data.indexOf(',');
+
+        if (comma &gt; 0) {
+            iAngle = int(data.substring(0, comma));
+            iDistance = int(data.substring(comma + 1));
+        }
+    }
+}
+
+// ================= RADAR STRUCTURE =================
+void drawRadar() {
+    pushMatrix();
+    translate(width / 2, height - height * 0.08); // Set origin to center bottom
+    noFill();
+    stroke(0, 255, 0); // Green lines
+    strokeWeight(2);
+
+    // Draw range arcs
+    for (int r = 1; r &lt;= 4; r++) {
+        arc(0, 0, r * width / 4, r * width / 4, PI, TWO_PI);
+    }
+
+    // Draw angle lines (every 30 degrees)
+    for (int a = 0; a &lt;= 180; a += 30) {
+        line(0, 0,
+             (width / 2) * cos(radians(a)),
+             -(width / 2) * sin(radians(a)));
+    }
+
+    popMatrix();
+}
+
+// ================= SWEEP LINE =================
+void drawLine() {
+    pushMatrix();
+    translate(width / 2, height - height * 0.08);
+    strokeWeight(4);
+    stroke(0, 255, 0);
+
+    float r = height - height * 0.15;
+    line(0, 0,
+         r * cos(radians(iAngle)),
+         -r * sin(radians(iAngle)));
+
+    popMatrix();
+}
+
+// ================= OBJECT DETECTION =================
+void drawObject() {
+    // Distance must be valid (0 to 100 cm range is typical for this setup)
+    if (iDistance &lt;= 0 || iDistance &gt; 100) return;
+
+    pushMatrix();
+    translate(width / 2, height - height * 0.08);
+    strokeWeight(8);
+    stroke(255, 0, 0); // Red dot for object
+
+    // Map distance (0-100 cm) to pixel distance (0 to radar max radius)
+    pixsDistance = map(iDistance, 0, 100, 0, height - height * 0.15);
+
+    // Draw the object marker (a small red line segment extending from the radar sweep)
+    line(pixsDistance * cos(radians(iAngle)),
+         -pixsDistance * sin(radians(iAngle)),
+         (height - height * 0.15) * cos(radians(iAngle)),
+         -(height - height * 0.15) * sin(radians(iAngle)));
+
+    popMatrix();
+}
+
+// ================= TEXT =================
+void drawText() {
+    fill(0);
+    noStroke();
+    rect(0, height - 50, width, 50);
+
+    fill(0, 255, 0);
+    textSize(20);
+
+    text("Angle: " + iAngle + "°", 50, height - 20);
+    text("Distance: " + iDistance + " cm", 250, height - 20);
+}</code></pre>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- JavaScript for Tab Switching -->
+    <script>
+        // Function to handle sub-tab switching (Arduino vs Processing)
+        window.showSubCode = (tabName) => {
+            // Hide all sub-tab contents
+            document.querySelectorAll('.sub-code-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            // Remove active class from all sub-tab links
+            document.querySelectorAll('.sub-tab-link').forEach(link => {
+                link.classList.remove('accent-border', 'active-sub-tab');
+                link.classList.add('border-transparent');
+            });
+
+            // Show the selected sub-tab content
+            const selectedContent = document.getElementById(tabName + '-code-block');
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Apply active styling to the selected sub-tab link
+            const selectedLink = document.getElementById('sub-tab-' + tabName + '-link');
+            if (selectedLink) {
+                selectedLink.classList.add('accent-border', 'active-sub-tab');
+                selectedLink.classList.remove('border-transparent');
+            }
+        };
+
+
+        // Function to handle main tab switching (Components vs Code)
+        window.showTab = (tabName) => {
+            // Hide all main tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            // Remove active class from all main links
+            document.querySelectorAll('.tab-link').forEach(link => {
+                link.classList.remove('accent-border', 'active-tab');
+                link.classList.add('border-transparent');
+            });
+
+            // Show the selected main tab content
+            const selectedContent = document.getElementById(tabName + '-content');
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Apply active styling to the selected main link
+            const selectedLink = document.getElementById('tab-' + tabName + '-link');
+            if (selectedLink) {
+                selectedLink.classList.add('accent-border', 'active-tab');
+                selectedLink.classList.remove('border-transparent');
+            }
+            
+            // SPECIAL HANDLING: If the main 'code' tab is selected, automatically select the default sub-tab ('arduino')
+            if (tabName === 'code') {
+                 showSubCode('arduino'); 
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set the default main tab to 'components' on page load
+            showTab('components');
+        });
+    </script>
+
+</body>
+</html>
